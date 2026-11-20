@@ -2361,12 +2361,20 @@ save_model_output <- function(output_data, Month_range = NA, threshold_val = thr
   ##End shapefile output
   #
   #
-  ## Save data to Excel sheet ----
+  ## Save data to CSV file ----
   if(interactive()){
-    result <- select.list(c("Yes", "No"), title = paste0("\nShould an Excel file with chosen interpolation data be saved locally to the '", Site_code, "_", Version,"' project folder?"))
+    result <- select.list(c("Yes", "No"), title = paste0("\nShould a CSV file(s) with chosen interpolation data be saved locally to the '", Site_code, "_", Version,"' project folder?"))
     if(result == "No"){
-      message("Interpolation data will not be saved in an Excel file.")
+      message("Interpolation data will not be saved in CSV file(s).")
     } else {
+      # Check for proper stat, "Range" if both Min and Max
+      Stat_type_clean <- unique(gsub(".*_", "", Stat_type))
+      Stat_type <- if(all(c("Minimum", "Maximum") %in% Stat_type_clean)){
+        "Range"
+      } else {
+        Stat_type_clean[1] 
+      }
+      #
       shp_name <- if (any(!is.na(Month_range))) {
         paste0(Param_name, "_", Param_name_2, "_", Stat_type,
                "_", Start_year, "_", End_year, "_", Start_month, "_", End_month)
@@ -2374,20 +2382,22 @@ save_model_output <- function(output_data, Month_range = NA, threshold_val = thr
         paste0(Param_name, "_", Param_name_2, "_", Stat_type_clean,
                "_", Start_year, "_", End_year)
       }
-      model_data <- sf::st_drop_geometry(final_output_data$spatialData)
+      model_data <- st_drop_geometry(final_data$spatialData) %>% 
+        as.data.frame() %>%
+        dplyr::rename("Long_DD_X" = Long_DD_X_, "Lat_DD_Y" = Lat_DD_Y_M) %>%
+        dplyr::select(PGID, Lat_DD_Y, Long_DD_X, contains("idw"), contains("ok"), contains("nn"), contains("tps"), contains("ens"))
       data_path <- paste0("../",Site_code, "_", Version,"/Output/Data files/", #Save location
                           #File name
-                          shp_name, 
-                          ".xlsx")
-      if(is.numeric(threshold_val)) {data_path <- sub("\\.xlsx$", paste0("_", threshold_val, ".xlsx"), data_path)} else {data_path <- data_path}
-      #Create wb with data:
-      new_wb <- createWorkbook()
-      addWorksheet(new_wb, "Model_data")  # Add fresh sheet
-      writeData(new_wb, sheet = "Model_data", x = model_data) 
-      #Save wb
-      saveWorkbook(new_wb, data_path, overwrite = TRUE)
+                          shp_name)
+      if(is.numeric(threshold_val)) {data_path <- paste0(data_path, "_", threshold_val)} else {data_path <- data_path}
+      #
+      WQ$write_csv_chunks(
+        df = model_data,
+        out_dir = data_path,
+        prefix = paste(shp_name)
+      )
       cat("Model data successfully saved to:\n",
-          "- Sheet 'Model_data' (", nrow(model_data), " rows)\n",
+          "- Model_data (", nrow(model_data), " rows)\n",
           "File: ", data_path, "\n")
     }
   }
