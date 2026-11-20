@@ -23,11 +23,11 @@ source("Code/WQ_functions_interpolation.R", local = WQ)
 #modeling <- new.env()
 #load("SSv1_TMean_working.RData", envir = modeling)
 #
-Site_code <- c("SA")       #Two letter estuary code
+Site_code <- c("TB")       #Two letter estuary code
 Version <- c("v1")         #Version code for model 
-State_Grid <- c("C1")      #Two-letter StateGrid ID
-Alt_Grid <- c("C2")        #Two-letter additional StateGrid ID, enter NA if no secondary StateGrid needed
-Project_code <- c("SAHSM") #Project code given to data, found in file name
+State_Grid <- c("F4")      #Two-letter StateGrid ID
+Alt_Grid <- c("F3")        #Two-letter additional StateGrid ID, enter NA if no secondary StateGrid needed
+Project_code <- c("TBHSM") #Project code given to data, found in file name
 Start_year <- c("2020")    #Start year (YYYY) of data, found in file name
 End_year <- c("2024")      #End year (YYYY) of data, found in file name
 Folder <- c("compiled")    #Data folder: "compiled" or "final"
@@ -117,7 +117,7 @@ WQ_summ <- WQ$summarize_data(WQ_data %>% drop_na(Value),
                           #Threshold_parameters = c("above", 35)) #Month_range = c(5, 10), 
 #
 head(WQ_summ)
-stat <- c("TempMeans") #used for file naming: Means, Mins, ThresholdA35, etc.
+stat <- c("SalMeans") #used for file naming: Means, Mins, ThresholdA35, etc.
 #write_xlsx(WQ_summ, paste0("../", Site_code, "_", Version, "/Data/", Site_code, "_WQ_", Param_name, "_", Param_name_2,"_", stat,".xlsx"), format_headers = TRUE)
 #
 #
