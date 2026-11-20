@@ -1314,7 +1314,7 @@ save_flow_interp_output <- function(output_data, fileName){
       suppressMessages(st_write(shape_file, shapefile_path, delete_dsn = TRUE, quiet = TRUE))
       #Print a message to confirm saving
       cat("Shapefile saved at:", shapefile_path, "\n",
-          "- ", nrow(final_output_data), " features saved with ", ncol(final_output_data)-1, "fields")
+          "- ", nrow(final_output_data), " features saved with ", ncol(final_output_data)-1, "fields\n")
       #
       #
       #### Save model data ----
@@ -1332,7 +1332,7 @@ save_flow_interp_output <- function(output_data, fileName){
       saveWorkbook(new_wb, data_path, overwrite = TRUE)
       cat("Model data successfully saved to:\n",
           "- Sheet 'Model_data' (", nrow(model_data), " rows)\n",
-          "File: ", data_path, "\n")
+          "- File: ", data_path, "\n")
       #
       #
       #### Add Interpolation Summary info ----
