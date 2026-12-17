@@ -1891,16 +1891,22 @@ grouped_plot_interpolations <- function(plot_list, print_plots = FALSE){
 }
 #
 #library(progress)
-ensemble_weighting <- function(model = c("ensemble", "single"), selected_models = c("idw", "nn", "tps", "ok"), results_data, weighting, Site_Grid){
+ensemble_weighting <- function(model = c("ensemble", "single"), 
+                               selected_models = c("idw", "nn", "tps", "ok"), 
+                               results_data, 
+                               weighting, 
+                               plotting = c("yes", "no"),
+                               Site_Grid){
   #
   model <- match.arg(model)
+  plotting <- match.arg(plotting)
   result <- NULL
   ## Timing ----
   StartTime <- Sys.time()
   message("Starting time:", format(StartTime))
   #
   ## Progress bar ----
-  total_steps <- if (model == "ensemble") 5 else 4
+  total_steps <- if (model == "ensemble" & plotting == "yes") 5 else if (model == "ensemble" & plotting == "no") 3 else 4
   pb <- progress_bar$new(
     format = "[:bar] :percent | Step: :step | [Elapsed time: :elapsedfull]",
     total = total_steps,
@@ -2043,14 +2049,26 @@ ensemble_weighting <- function(model = c("ensemble", "single"), selected_models 
   }
   #
   ## Plotting ----
-  pb$tick(tokens = list(step = "Generating individual plots"))
-  temp <- plot_interpolations2(
-    Site_Grid_interp %>% dplyr::select(PGID, contains("ens")), 
-    Site_Grid
-  ) #filter to plot ens_*
-  ## Grouped plot ----
-  pb$tick(tokens = list(step = "Generating grouped plot"))
-  grp_temp <- grouped_plot_interpolations(temp)
+  # Plotting ----
+  if (plotting == "yes") {
+    
+    # Individual plots
+    pb$tick(tokens = list(step = "Generating individual plots"))
+    
+    temp <- plot_interpolations2(
+      Site_Grid_interp %>%
+        dplyr::select(PGID, dplyr::contains("ens")),
+      Site_Grid)
+      
+      # Grouped plot
+      pb$tick(tokens = list(step = "Generating grouped plot"))
+      grp_temp <- grouped_plot_interpolations(temp)
+      
+    } else {
+      warning("No ensemble interpolation columns available for plotting.")
+      temp <- NULL
+      grp_temp <- NULL
+    }
   #
   ## Threshold note ---- 
   if("Statistic" %in% names(Site_Grid_interp) && any(Site_Grid_interp$Statistic == "Threshold")){
