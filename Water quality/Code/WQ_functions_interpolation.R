@@ -302,14 +302,24 @@ load_site_grid <- function(StateGrid, SiteArea, Alt_Grid = NA) {
     warning("Grid and SiteArea have different CRS; transforming SiteArea to match grid CRS.")
     SiteArea <- st_transform(SiteArea, st_crs(PicoGrid))
   }
+  #
+  # Columns required for the combined grid
+  required_cols <- c("PGID", "Lat_DD_Y", "Long_DD_X", "MGID", "Lat_DD_Y_M", "Long_DD_X_",
+                     "State_Ref", "Ref_Region", "FWC_Region", "StatePlane", "UTM_Zone",
+                     "County", "Shape_Leng", "Shape_Area", "geometry")
+  #
   # Filter by intersection
   PicoGrid_clipped <- PicoGrid[lengths(st_intersects(PicoGrid, SiteArea)) > 0, ]
+  PicoGrid_clipped <- PicoGrid[, required_cols]
+  PicoGrid_clipped$County <- as.character(PicoGrid_clipped$County)
   if (nrow(PicoGrid_clipped) == 0) {
     warning("No intersections found for primary grid.")
   }
   
   if (!is.na(Alt_Grid)) {
     Alt_PicoGrid_clipped <- Alt_PicoGrid[lengths(st_intersects(Alt_PicoGrid, SiteArea)) > 0, ]
+    Alt_PicoGrid_clipped <- Alt_PicoGrid_clipped[, required_cols]
+    Alt_PicoGrid_clipped$County <- as.character(Alt_PicoGrid_clipped$County)
     if (nrow(Alt_PicoGrid_clipped) == 0) {
       warning("No intersections found for alternative grid.")
     }
@@ -1881,16 +1891,22 @@ grouped_plot_interpolations <- function(plot_list, print_plots = FALSE){
 }
 #
 #library(progress)
-ensemble_weighting <- function(model = c("ensemble", "single"), selected_models = c("idw", "nn", "tps", "ok"), results_data, weighting, Site_Grid){
+ensemble_weighting <- function(model = c("ensemble", "single"), 
+                               selected_models = c("idw", "nn", "tps", "ok"), 
+                               results_data, 
+                               weighting, 
+                               plotting = c("yes", "no"),
+                               Site_Grid){
   #
   model <- match.arg(model)
+  plotting <- match.arg(plotting)
   result <- NULL
   ## Timing ----
   StartTime <- Sys.time()
   message("Starting time:", format(StartTime))
   #
   ## Progress bar ----
-  total_steps <- if (model == "ensemble") 5 else 4
+  total_steps <- if (model == "ensemble" & plotting == "yes") 5 else if (model == "ensemble" & plotting == "no") 3 else 4
   pb <- progress_bar$new(
     format = "[:bar] :percent | Step: :step | [Elapsed time: :elapsedfull]",
     total = total_steps,
@@ -2033,14 +2049,26 @@ ensemble_weighting <- function(model = c("ensemble", "single"), selected_models 
   }
   #
   ## Plotting ----
-  pb$tick(tokens = list(step = "Generating individual plots"))
-  temp <- plot_interpolations2(
-    Site_Grid_interp %>% dplyr::select(PGID, contains("ens")), 
-    Site_Grid
-  ) #filter to plot ens_*
-  ## Grouped plot ----
-  pb$tick(tokens = list(step = "Generating grouped plot"))
-  grp_temp <- grouped_plot_interpolations(temp)
+  # Plotting ----
+  if (plotting == "yes") {
+    
+    # Individual plots
+    pb$tick(tokens = list(step = "Generating individual plots"))
+    
+    temp <- plot_interpolations2(
+      Site_Grid_interp %>%
+        dplyr::select(PGID, dplyr::contains("ens")),
+      Site_Grid)
+      
+      # Grouped plot
+      pb$tick(tokens = list(step = "Generating grouped plot"))
+      grp_temp <- grouped_plot_interpolations(temp)
+      
+    } else {
+      warning("No ensemble interpolation columns available for plotting.")
+      temp <- NULL
+      grp_temp <- NULL
+    }
   #
   ## Threshold note ---- 
   if("Statistic" %in% names(Site_Grid_interp) && any(Site_Grid_interp$Statistic == "Threshold")){
@@ -2351,12 +2379,20 @@ save_model_output <- function(output_data, Month_range = NA, threshold_val = thr
   ##End shapefile output
   #
   #
-  ## Save data to Excel sheet ----
+  ## Save data to CSV file ----
   if(interactive()){
-    result <- select.list(c("Yes", "No"), title = paste0("\nShould an Excel file with chosen interpolation data be saved locally to the '", Site_code, "_", Version,"' project folder?"))
+    result <- select.list(c("Yes", "No"), title = paste0("\nShould a CSV file(s) with chosen interpolation data be saved locally to the '", Site_code, "_", Version,"' project folder?"))
     if(result == "No"){
-      message("Interpolation data will not be saved in an Excel file.")
+      message("Interpolation data will not be saved in CSV file(s).")
     } else {
+      # Check for proper stat, "Range" if both Min and Max
+      Stat_type_clean <- unique(gsub(".*_", "", Stat_type))
+      Stat_type <- if(all(c("Minimum", "Maximum") %in% Stat_type_clean)){
+        "Range"
+      } else {
+        Stat_type_clean[1] 
+      }
+      #
       shp_name <- if (any(!is.na(Month_range))) {
         paste0(Param_name, "_", Param_name_2, "_", Stat_type,
                "_", Start_year, "_", End_year, "_", Start_month, "_", End_month)
@@ -2364,20 +2400,22 @@ save_model_output <- function(output_data, Month_range = NA, threshold_val = thr
         paste0(Param_name, "_", Param_name_2, "_", Stat_type_clean,
                "_", Start_year, "_", End_year)
       }
-      model_data <- sf::st_drop_geometry(final_output_data$spatialData)
+      model_data <- st_drop_geometry(final_data$spatialData) %>% 
+        as.data.frame() %>%
+        dplyr::rename("Long_DD_X" = Long_DD_X_, "Lat_DD_Y" = Lat_DD_Y_M) %>%
+        dplyr::select(PGID, Lat_DD_Y, Long_DD_X, contains("idw"), contains("ok"), contains("nn"), contains("tps"), contains("ens"))
       data_path <- paste0("../",Site_code, "_", Version,"/Output/Data files/", #Save location
                           #File name
-                          shp_name, 
-                          ".xlsx")
-      if(is.numeric(threshold_val)) {data_path <- sub("\\.xlsx$", paste0("_", threshold_val, ".xlsx"), data_path)} else {data_path <- data_path}
-      #Create wb with data:
-      new_wb <- createWorkbook()
-      addWorksheet(new_wb, "Model_data")  # Add fresh sheet
-      writeData(new_wb, sheet = "Model_data", x = model_data) 
-      #Save wb
-      saveWorkbook(new_wb, data_path, overwrite = TRUE)
+                          shp_name)
+      if(is.numeric(threshold_val)) {data_path <- paste0(data_path, "_", threshold_val)} else {data_path <- data_path}
+      #
+      WQ$write_csv_chunks(
+        df = model_data,
+        out_dir = data_path,
+        prefix = paste(shp_name)
+      )
       cat("Model data successfully saved to:\n",
-          "- Sheet 'Model_data' (", nrow(model_data), " rows)\n",
+          "- Model_data (", nrow(model_data), " rows)\n",
           "File: ", data_path, "\n")
     }
   }
