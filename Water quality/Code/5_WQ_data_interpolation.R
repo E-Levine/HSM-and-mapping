@@ -32,7 +32,7 @@ Start_year <- c("2020")    #Start year (YYYY) of data, found in file name
 End_year <- c("2024")      #End year (YYYY) of data, found in file name
 Folder <- c("compiled")    #Data folder: "compiled" or "final"
 Data_source <- c("Portal") #Required if Folder = compiled.
-Param_name <- c("Salinity")#Column/parameter name of interest - from WQ data file.
+Param_name <- c("Temperature, water")#Column/parameter name of interest - from WQ data file.
 Param_name_2 <- c("Monthly")#Additional identifier for parameter: i.e. Annual, Quarterly, Monthly
 #
 color_temp <- c("cool")    #"warm" or "cool"
@@ -117,7 +117,7 @@ WQ_summ <- WQ$summarize_data(WQ_data %>% drop_na(Value),
                           #Threshold_parameters = c("above", 35)) #Month_range = c(5, 10), 
 #
 head(WQ_summ)
-stat <- c("SalMeans") #used for file naming: Means, Mins, ThresholdA35, etc.
+stat <- c("TempMean") #used for file naming: Means, Mins, ThresholdA35, etc.
 #write_xlsx(WQ_summ, paste0("../", Site_code, "_", Version, "/Data/", Site_code, "_WQ_", Param_name, "_", Param_name_2,"_", stat,".xlsx"), format_headers = TRUE)
 #
 #
@@ -156,8 +156,10 @@ ok_data <- WQ$perform_ok_interpolation(Site_data_spdf, grid, Site_Grid_spdf, Par
 ####Joining and comparing####
 #
 #Outputs df of 'results_[Param]'; use RangeValues = "Yes" if both Min and Max included
-WQ$join_interpolation(Site_Grid_df)
+WQ$join_interpolation(Site_Grid_df, RangeValues = "No")
 #Once idw, ok saved separately and join_interpolation finishes:
+#saveRDS(result_Mean, paste0("../", Site_code, "_", Version,"/Data/Layers/",Param_name, "_", Param_name_2,"_", stat,"_result_temp.rds"))
+#result_data <- readRDS(paste0("../", Site_code, "_", Version,"/Data/Layers/",Param_name, "_", Param_name_2,"_", stat,"_result_temp.rds"))
 #rm(idw_data, ok_data, Site_data_spdf); gc()
 #rm(Site_Grid_spdf, Site_Grid_df) #Only rm if saving clean/reduced workspace and/or not continuing to work
 #
@@ -174,9 +176,9 @@ grouped_plot_interpolations(final_data$plots)
 #Specific weights should be listed in order based on models select idw > nn > tps > ok. Only put values for models selected.
 final_data <- WQ$ensemble_weighting("ensemble", c("idw", "ok"), 
                                  result_Mean, weighting = c(0.50, 0.50), 
+                                 plotting = "no",
                                  Site_Grid)
 #saveRDS(final_data, paste0("../", Site_code, "_", Version,"/Data/Layers/",Param_name, "_", Param_name_2,"_", stat,"_final_data_temp.rds"))
-#rm(final_data); gc()
 #final_data <- readRDS(paste0("../", Site_code, "_", Version,"/Data/Layers/",Param_name, "_", Param_name_2,"_", stat,"_final_data_temp.rds"))
 #
 #Other option: qs and strip data from plots before saving:

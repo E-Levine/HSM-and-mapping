@@ -23,15 +23,15 @@ HSMfunc <- new.env()
 source("HSM code/Functions/HSM_scoring_functions.R", local = HSMfunc)
 #
 #Working parameters - to be set each time a new site or version is being used Make sure to use same Site_code and Version number from setup file.
-Site_Code <- c("SA") #two-letter site code
+Site_Code <- c("TB") #two-letter site code
 Version <- c("v1") #Model version
 #
 #
 # Data setup ----
 #
-###Load shape file with data from Arc: default shp_filename = "_datalayer"
+###Load shape file with data from Arc or code file #3: default shp_filename = "_datalayer"
 # Also loads files for scoring
-HSMfunc$load_model_files(shp_filename = "datalayers_20260821")
+HSMfunc$load_model_files(shp_filename = "datalayers_20261215")
 #
 # Check potential file names:
 #(datafiles <- HSMfunc$list_files(paste0(Site_Code,"_",Version,"/Output/Data files"),
@@ -61,7 +61,7 @@ model_scores <- model_data_2 %>% dplyr::select(-c(contains("AV"), contains("HSM"
 #
 # Add and clean interp data: Excel cols----
 #
-currentsf <- SA_v1_data
+currentsf <- TB_v1_data
 #
 #Annual mean salinity
 (SA_v1_salMonMean <- HSMfunc$add_excel_columns_sf(
@@ -265,57 +265,58 @@ rm(datafiles)
 currentsf <- WI_v1_data
 #
 #Annual mean salinity
-(WI_v1_salMonMean <- HSMfunc$read_data_files_csv(Site_Code, 
+TB_v1_salMonMean <- HSMfunc$read_data_files_csv(Site_Code, 
                                                 Version, 
                                                 data_subdir = "Salinity_Monthly_Mean_2020_2024") %>%
-  as.data.frame())
-#
+  as.data.frame()
+head(TB_v1_salMonMean)
 #
 #
 #
 # Annual minimum salinity
-(SS_v1_salMonMin <- HSMfunc$read_data_files_csv(Site_Code, 
+TB_v1_salMonMin <- HSMfunc$read_data_files_csv(Site_Code, 
                                                 Version, 
-                                                data_subdir = "Salinity_Monthly_Mins_2020_2024") %>%
-    as.data.frame())
-#
+                                                data_subdir = "Salinity_Monthly_Minimum_2020_2024") %>%
+    as.data.frame()
+head(TB_v1_salMonMin)
 #
 #
 #
 # May-Oct range salinity
-(SS_v1_salMonRange <- HSMfunc$read_data_files_csv(Site_Code, 
+TB_v1_salMonRange <- HSMfunc$read_data_files_csv(Site_Code, 
                                                   Version, 
-                                                  data_subdir = "Salinity_Monthly_Range_2020_2024") %>%
-    as.data.frame())
-#
+                                                  data_subdir = "Salinity_Monthly_Range_2020_2024_May_Oct") %>%
+    as.data.frame()
+head(TB_v1_salMonRange)
 #
 #
 #
 # Annual mean temperature
-(SS_v1_temMonMean <- HSMfunc$read_data_files_csv(Site_Code, 
+TB_v1_temMonMean <- HSMfunc$read_data_files_csv(Site_Code, 
                                                  Version, 
-                                                 data_subdir = "Temperature, water_Monthly_Means_2020_2024") %>%
-    as.data.frame())
-#
+                                                 data_subdir = "Temperature, water_Monthly_Mean_2020_2024") %>%
+    as.data.frame()
+head(TB_v1_temMonMean)
 #
 #
 #
 # Annual T > 35 temperature
-(SS_v1_temMonT35 <- HSMfunc$read_data_files_csv(Site_Code, 
+TB_v1_temMonT35 <- HSMfunc$read_data_files_csv(Site_Code, 
                                                 Version, 
-                                                data_subdir = "Temperature, water_Monthly_ThresholdA35_2020_2024") %>%
-    as.data.frame())
-#
+                                                data_subdir = "Temperature, water_Monthly_TempA35_2020_2024") %>%
+    as.data.frame()
+head(TB_v1_temMonT35)
 #
 #
 #
 #
 # May-Oct T < 20 temperature
-(SS_v1_temMonB20 <- HSMfunc$read_data_files_csv(Site_Code, 
+TB_v1_temMonB20 <- HSMfunc$read_data_files_csv(Site_Code, 
                                                 Version, 
-                                                data_subdir = "Temperature, water_Monthly_ThresholdB20_2020_2024") %>%
-    as.data.frame())
+                                                data_subdir = "Temperature, water_Monthly_Mean_2020_2024_May_Oct_20") %>%
+    as.data.frame()
 #
+head(TB_v1_temMonB20)
 #SS_v1_temMonB20$ens_Jun_Threshold <- as.numeric(SS_v1_temMonB20$ens_Jun_Threshold)
 #SS_v1_temMonB20$ens_Sep_Threshold <- as.numeric(SS_v1_temMonB20$ens_Sep_Threshold)
 #SS_v1_temMonB20$ens_Oct_Threshold <- as.numeric(SS_v1_temMonB20$ens_Oct_Threshold)
@@ -326,74 +327,75 @@ currentsf <- WI_v1_data
 #
 #
 # Outlier1 flow
-(SS_v1_outlier1 <- HSMfunc$read_data_files_csv(Site_Code, 
+TB_v1_outlier1 <- HSMfunc$read_data_files_csv(Site_Code, 
                                                Version, 
-                                               data_subdir = "SS_flow_outlier1") %>%
-    as.data.frame())
-#
+                                               data_subdir = "TB_flow_outlier1") %>%
+    as.data.frame()
+head(TB_v1_outlier1)
 #
 #
 #
 # Outlier2 flow
-(SS_v1_outlier2 <- HSMfunc$read_data_files_csv(Site_Code, 
+TB_v1_outlier2 <- HSMfunc$read_data_files_csv(Site_Code, 
                                                Version, 
                                                data_subdir = "SS_flow_outlier2") %>%
-    as.data.frame())
-#
+    as.data.frame()
+head(TB_v1_outlier2)
 #
 #
 #
 # Adult optimal flow
-(SS_v1_adop <- HSMfunc$read_data_files_csv(Site_Code, 
+TB_v1_adop <- HSMfunc$read_data_files_csv(Site_Code, 
                                            Version, 
                                            data_subdir = "SS_flow_optimal_adult") %>%
-    as.data.frame())
-#
+    as.data.frame()
+head(TB_v1_adop)
 #
 #
 #
 # Larvae optimal flow
-(SS_v1_laop <- HSMfunc$read_data_files_csv(Site_Code, 
+TB_v1_laop <- HSMfunc$read_data_files_csv(Site_Code, 
                                            Version, 
                                            data_subdir = "SS_flow_optimal_larvae") %>%
-    as.data.frame())
+    as.data.frame()
 #
+head(TB_v1_laop)
 #
 #
 #
 # Adult super flow
-(SS_v1_adsup <- HSMfunc$read_data_files_csv(Site_Code, 
+SS_v1_adsup <- HSMfunc$read_data_files_csv(Site_Code, 
                                             Version, 
                                             data_subdir = "SS_flow_super_adult") %>%
-    as.data.frame())#
-#
+    as.data.frame()
+head(SS_v1_adsup)
 #
 #
 #
 # Adult sub flow
-(SS_v1_adsub <- HSMfunc$read_data_files_csv(Site_Code, 
+SS_v1_adsub <- HSMfunc$read_data_files_csv(Site_Code, 
                                             Version, 
                                             data_subdir = "SS_flow_sub_adult") %>%
-    as.data.frame())
-#
+    as.data.frame()
+head(SS_v1_adsub)
 #
 #
 #
 # Larvae super flow
-(SS_v1_lasup <- HSMfunc$read_data_files_csv(Site_Code, 
+SS_v1_lasup <- HSMfunc$read_data_files_csv(Site_Code, 
                                             Version, 
                                             data_subdir = "SS_flow_super_larvae") %>%
-    as.data.frame())
-#
+    as.data.frame()
+head(SS_v1_lasup)
 #
 #
 #
 # Larvae sub flow
-(SS_v1_lasub <- HSMfunc$read_data_files_csv(Site_Code, 
+SS_v1_lasub <- HSMfunc$read_data_files_csv(Site_Code, 
                                             Version, 
                                             data_subdir = "SS_flow_sub_larvae") %>%
-    as.data.frame())
-#
+    as.data.frame()
+head(SS_v1_lasub)
 rm(datafiles)
 #
 #
@@ -466,9 +468,9 @@ SA_v1_temMonB20 <- HSMfunc$load_shapefile_columns(Site_Code, Version,
 #
 #
 # Outlier1 flow
-SA_v1_outlier1 <- HSMfunc$load_shapefile_columns(Site_Code, Version,
+TB_v1_outlier1 <- HSMfunc$load_shapefile_columns(Site_Code, Version,
                                                  sf_object = currentsf,
-                                                 shapefile_name = "SA_flow_outlier1",
+                                                 shapefile_name = "TB_flow_outlier1",
                                                  columns = "meanOut1")
 #
 #
@@ -477,9 +479,9 @@ SA_v1_outlier1 <- HSMfunc$load_shapefile_columns(Site_Code, Version,
 #
 #
 # Outlier2 flow
-SA_v1_outlier2 <- HSMfunc$load_shapefile_columns(Site_Code, Version,
+TB_v1_outlier2 <- HSMfunc$load_shapefile_columns(Site_Code, Version,
                                                  sf_object = currentsf,
-                                                 shapefile_name = "SA_flow_outlier2",
+                                                 shapefile_name = "TB_flow_outlier2",
                                                  columns = "meanOut2")
 #
 #
@@ -487,18 +489,18 @@ SA_v1_outlier2 <- HSMfunc$load_shapefile_columns(Site_Code, Version,
 #
 #
 # Adult optimal flow
-SA_v1_adop <- HSMfunc$load_shapefile_columns(Site_Code, Version,
+TB_v1_adop <- HSMfunc$load_shapefile_columns(Site_Code, Version,
                                              sf_object = currentsf,
-                                             shapefile_name = "SA_flow_optimal_adult",
+                                             shapefile_name = "TB_flow_optimal_adult",
                                              columns = "mnOptml")
 #
 #
 #
 #
 # Larvae optimal flow
-SA_v1_laop <- HSMfunc$load_shapefile_columns(Site_Code, Version,
+TB_v1_laop <- HSMfunc$load_shapefile_columns(Site_Code, Version,
                                              sf_object = currentsf,
-                                             shapefile_name = "SA_flow_optimal_larvae",
+                                             shapefile_name = "TB_flow_optimal_larvae",
                                              columns = "mnOptml")
 #
 #
@@ -506,9 +508,9 @@ SA_v1_laop <- HSMfunc$load_shapefile_columns(Site_Code, Version,
 #
 #
 # Adult super flow
-SA_v1_adsup <- HSMfunc$load_shapefile_columns(Site_Code, Version,
+TB_v1_adsup <- HSMfunc$load_shapefile_columns(Site_Code, Version,
                                               sf_object = currentsf,
-                                              shapefile_name = "SA_flow_super_adult",
+                                              shapefile_name = "TB_flow_super_adult",
                                               columns = "meanDays")
 #
 #
@@ -516,9 +518,9 @@ SA_v1_adsup <- HSMfunc$load_shapefile_columns(Site_Code, Version,
 #
 #
 # Adult sub flow
-SA_v1_adsub <- HSMfunc$load_shapefile_columns(Site_Code, Version,
+TB_v1_adsub <- HSMfunc$load_shapefile_columns(Site_Code, Version,
                                               sf_object = currentsf,
-                                              shapefile_name = "SA_flow_sub_adult",
+                                              shapefile_name = "TB_flow_sub_adult",
                                               columns = "meanDays")
 #
 #
@@ -526,9 +528,9 @@ SA_v1_adsub <- HSMfunc$load_shapefile_columns(Site_Code, Version,
 #
 #
 # Larvae super flow
-SA_v1_lasup <- HSMfunc$load_shapefile_columns(Site_Code, Version,
+TB_v1_lasup <- HSMfunc$load_shapefile_columns(Site_Code, Version,
                                               sf_object = currentsf,
-                                              shapefile_name = "SA_flow_super_larvae",
+                                              shapefile_name = "TB_flow_super_larvae",
                                               columns = "meanDays")
 #
 #
@@ -536,9 +538,9 @@ SA_v1_lasup <- HSMfunc$load_shapefile_columns(Site_Code, Version,
 #
 #
 # Larvae sub flow
-SA_v1_lasub <- HSMfunc$load_shapefile_columns(Site_Code, Version,
+TB_v1_lasub <- HSMfunc$load_shapefile_columns(Site_Code, Version,
                                               sf_object = currentsf,
-                                              shapefile_name = "SA_flow_sub_larvae",
+                                              shapefile_name = "TB_flow_sub_larvae",
                                               columns = "meanDays")
 #
 #
@@ -549,7 +551,7 @@ SA_v1_lasub <- HSMfunc$load_shapefile_columns(Site_Code, Version,
 #
 # Base data----
 #
-ASalE <- SA_v1_salMonMean %>% 
+ASalE <- TB_v1_salMonMean %>% 
        st_drop_geometry() %>%
        dplyr::select(PGID, contains("ens"), starts_with("e")) %>%
        dplyr::rename_with(
@@ -559,7 +561,7 @@ ASalE <- SA_v1_salMonMean %>%
   mutate(across(where(is.numeric), ~ replace(.x, is.infinite(.x), NA)))
 #
 # Annual minimum salinity
-ASalI <- SA_v1_salMonMin %>% 
+ASalI <- TB_v1_salMonMin %>% 
   st_drop_geometry() %>%
   dplyr::select(PGID, contains("ens"), starts_with("e")) %>%
   dplyr::rename_with(
@@ -571,7 +573,7 @@ ASalI <- SA_v1_salMonMin %>%
 #
 #
 # May-Oct range salinity
-ASalR <- SA_v1_salMonRange %>% 
+ASalR <- TB_v1_salMonRange %>% 
   st_drop_geometry() %>%
   dplyr::select(PGID, contains("ens"), starts_with("e")) %>%
   dplyr::rename_with(
@@ -587,7 +589,7 @@ ASalR <- SA_v1_salMonRange %>%
 #
 #
 # Annual mean temperature
-ATemE <- SA_v1_temMonMean %>% 
+ATemE <- TB_v1_temMonMean %>% 
   st_drop_geometry() %>%
   dplyr::select(PGID, contains("ens"), starts_with("e")) %>%
   dplyr::rename_with(
@@ -600,7 +602,7 @@ ATemE <- SA_v1_temMonMean %>%
 #
 #
 # Annual T > 35 temperature
-ATemA35 <- SA_v1_temMonT35 %>% 
+ATemA35 <- TB_v1_temMonT35 %>% 
   st_drop_geometry() %>%
   dplyr::select(PGID, contains("ens"), starts_with("e")) %>%
   dplyr::rename_with(
@@ -613,7 +615,7 @@ ATemA35 <- SA_v1_temMonT35 %>%
 #
 #
 # May-Oct T < 20 temperature
-STemB20 <- SA_v1_temMonB20 %>% 
+STemB20 <- T_v1_temMonB20 %>% 
   st_drop_geometry() %>%
   dplyr::select(PGID, contains("ens"), starts_with("e")) %>%
   dplyr::rename_with(
@@ -908,12 +910,12 @@ Temperture_thres_scores <- HSMfunc$assign_threshold_scores(temp, column_type = "
 ### Interpolations from R, multiple columns needing averaging:
 #
 # Salinity - all year Mean
-Salinity_scores_mean <- HSMfunc$assign_salinity_scores(SA_v1_salMonMean, Salinity_adult, 
+Salinity_scores_mean <- HSMfunc$assign_salinity_scores(TB_v1_salMonMean, Salinity_adult, 
                                                   column_type = "individual", 
                                                   individual_key = "e",
                                                   type = "separate")
 #
-(Salinity_mean_scores <- left_join(SA_v1_data %>% dplyr::select(PGID), 
+(Salinity_mean_scores <- left_join(TB_v1_data %>% dplyr::select(PGID), 
                          HSMfunc$row_average(data = Salinity_scores_mean,
                                              cols = starts_with("e"),#contains("ens"),
                                              new_column_name = "SAnnueESC",
@@ -923,12 +925,12 @@ Salinity_scores_mean <- HSMfunc$assign_salinity_scores(SA_v1_salMonMean, Salinit
 #
 #
 # Salinity - all year Min
-Salinity_scores_min <- HSMfunc$assign_salinity_scores(SA_v1_salMonMin, Salinity_adult, 
+Salinity_scores_min <- HSMfunc$assign_salinity_scores(TB_v1_salMonMin, Salinity_adult, 
                                                   column_type = "individual", 
                                                   individual_key = "e",
                                                   type = "separate")
 #
-(Salinity_min_scores <- left_join(SA_v1_data %>% dplyr::select(PGID),
+(Salinity_min_scores <- left_join(TB_v1_data %>% dplyr::select(PGID),
                          HSMfunc$row_average(data = Salinity_scores_min,
                                              cols = starts_with("e"),#contains("ens"),
                                              new_column_name = "SAnnueISC",
@@ -939,21 +941,21 @@ Salinity_scores_min <- HSMfunc$assign_salinity_scores(SA_v1_salMonMin, Salinity_
 #
 # Salinity - spawning period Mean
 Salinity_spawn_scores_mean_t <- HSMfunc$assign_sal_spawn_scores(
-  SA_v1_salMonMean %>% dplyr::select(PGID, matches("May|Jun|Jul|Aug|Sep|Oct")), 
+  TB_v1_salMonMean %>% dplyr::select(PGID, matches("May|Jun|Jul|Aug|Sep|Oct")), 
   Salinity_adult, 
   column_type = "individual",
   individual_key = "e",
   type = "separate")
 #
 Salinity_spawn_scores_mean <- left_join(Salinity_spawn_scores_mean_t, 
-                                        HSMfunc$assign_sal_spawn_scores(SA_v1_salMonMean %>% dplyr::select(PGID, matches("May|Jun|Jul|Aug|Sep|Oct")), 
+                                        HSMfunc$assign_sal_spawn_scores(TB_v1_salMonMean %>% dplyr::select(PGID, matches("May|Jun|Jul|Aug|Sep|Oct")), 
                                                                         Salinity_larvae, 
                                                                         column_type = "individual",
                                                                         individual_key = "e",
                                                                         type = "separate") %>% 
                                           st_drop_geometry()) 
 #
-(Salinity_spawn_mean_scores <- left_join(SA_v1_data %>% dplyr::select(PGID), 
+(Salinity_spawn_mean_scores <- left_join(TB_v1_data %>% dplyr::select(PGID), 
                          HSMfunc$row_average(data = Salinity_spawn_scores_mean,
                                              cols = contains("e"),
                                              new_column_name = "SSpwneESC",
@@ -967,7 +969,7 @@ Salinity_spawn_scores_mean <- left_join(Salinity_spawn_scores_mean_t,
 #Score at Maximum and score at Minimum, Range_score = mean(Max_score, Min_score)
 #Adult
 Salinity_spawn_scores_range_t <- HSMfunc$assign_sal_spawn_scores(
-  SA_v1_salMonRange, 
+  TB_v1_salMonRange, 
   Salinity_adult, 
   column_type = "individual",
   individual_key = "e",
@@ -1004,7 +1006,7 @@ Salinity_spawn_scores_range_t <- HSMfunc$assign_sal_spawn_scores(
 #
 #Larvae
 Salinity_spawn_scores_range_Lt <- HSMfunc$assign_sal_spawn_scores(
-  SA_v1_salMonRange, 
+  TB_v1_salMonRange, 
   Salinity_larvae, 
   column_type = "individual",
   individual_key = "e",
@@ -1044,7 +1046,7 @@ Salinity_spawn_scores_range_Lt <- HSMfunc$assign_sal_spawn_scores(
                                          Salinity_spawn_scores_range_Lt2%>% 
                                           st_drop_geometry())) 
 #
-(Salinity_spawn_range_scores <- left_join(SA_v1_data %>% dplyr::select(PGID), 
+(Salinity_spawn_range_scores <- left_join(TB_v1_data %>% dplyr::select(PGID), 
                          HSMfunc$row_average(data = Salinity_spawn_scores_range,
                                              cols = contains("e"),
                                              new_column_name = "SSpwneRSC", 
@@ -1054,12 +1056,12 @@ Salinity_spawn_scores_range_Lt <- HSMfunc$assign_sal_spawn_scores(
 #
 #
 # Temperature - all year Mean
-Temperature_scores_t <- HSMfunc$assign_temperature_scores(SA_v1_temMonMean, Temperature_adult, 
+Temperature_scores_t <- HSMfunc$assign_temperature_scores(TB_v1_temMonMean, Temperature_adult, 
                                                          column_type = "individual",
                                                          individual_key = "e",
                                                          type = "separate")
 #
-(Temperature_scores <- left_join(SA_v1_data %>% dplyr::select(PGID), 
+(Temperature_scores <- left_join(TB_v1_data %>% dplyr::select(PGID), 
                          HSMfunc$row_average(data = Temperature_scores_t,
                                              cols = contains("e"),
                                              new_column_name = "TAnnueESC", 
@@ -1070,21 +1072,21 @@ Temperature_scores_t <- HSMfunc$assign_temperature_scores(SA_v1_temMonMean, Temp
 #
 # Temperature - Spawning period Mean
 Temperature_spawn_scores_t <- HSMfunc$assign_temperature_spawn_scores(
-  SA_v1_temMonMean %>% dplyr::select(PGID, matches("May|Jun|Jul|Aug|Sep|Oct")), 
+  TB_v1_temMonMean %>% dplyr::select(PGID, matches("May|Jun|Jul|Aug|Sep|Oct")), 
   Temperature_adult,
   column_type = "individual",
   individual_key = "e",
   type = "separate")
 (Temperature_spawn_scores_t2 <- left_join(Temperature_spawn_scores_t, 
                                       HSMfunc$assign_temperature_spawn_scores(
-                                        SA_v1_temMonMean %>% dplyr::select(PGID, matches("May|Jun|Jul|Aug|Sep|Oct")),
+                                        TB_v1_temMonMean %>% dplyr::select(PGID, matches("May|Jun|Jul|Aug|Sep|Oct")),
                                         Temperature_larvae,
                                         column_type = "individual",
                                         individual_key = "e", 
                                         type = "separate") %>% 
                                         st_drop_geometry()))
 #
-(Temperature_spawn_scores <- left_join(SA_v1_data %>% dplyr::select(PGID), 
+(Temperature_spawn_scores <- left_join(TB_v1_data %>% dplyr::select(PGID), 
                          HSMfunc$row_average(data = Temperature_spawn_scores_t2,
                                              cols = contains("e"),
                                              new_column_name = "TSpwneESC", 
@@ -1094,12 +1096,12 @@ Temperature_spawn_scores_t <- HSMfunc$assign_temperature_spawn_scores(
 #
 #
 # Temperature - Threshold period - number = proportion above.below the threshold - score is inverse of values
-Temperture_thres_scoresA <- HSMfunc$assign_threshold_scores(SA_v1_temMonT35,
+Temperture_thres_scoresA <- HSMfunc$assign_threshold_scores(TB_v1_temMonT35,
                                                             column_type = "individual",
                                                             individual_key = "e",
                                                             type = "separate")
 #
-(Temperature_thresA_scores <- left_join(SA_v1_data %>% dplyr::select(PGID), 
+(Temperature_thresA_scores <- left_join(TB_v1_data %>% dplyr::select(PGID), 
                          HSMfunc$row_average(data = Temperture_thres_scoresA,
                                              cols = contains("e"),
                                              new_column_name = "TAnnueT35SC", 
@@ -1108,12 +1110,12 @@ Temperture_thres_scoresA <- HSMfunc$assign_threshold_scores(SA_v1_temMonT35,
 
 #
 #
-Temperture_thres_scoresB <- HSMfunc$assign_threshold_scores(SA_v1_temMonB20,
+Temperture_thres_scoresB <- HSMfunc$assign_threshold_scores(TB_v1_temMonB20,
                                                             column_type = "individual",
                                                             individual_key = "e",
                                                             type = "separate")
 #
-(Temperature_thresB_scores <- left_join(SA_v1_data %>% dplyr::select(PGID), 
+(Temperature_thresB_scores <- left_join(TB_v1_data %>% dplyr::select(PGID), 
                          HSMfunc$row_average(data = Temperture_thres_scoresB,
                                              cols = contains("e"),
                                              new_column_name = "TSpwneT20SC", 
@@ -1127,81 +1129,81 @@ Temperture_thres_scoresB <- HSMfunc$assign_threshold_scores(SA_v1_temMonB20,
 #
 # Flow data
 # Adult optimal
-(SA_v1_data <- left_join(SA_v1_data, 
+(TB_v1_data <- left_join(TB_v1_data, 
                          HSMfunc$row_average(
-                           data = SA_v1_adop,
+                           data = TB_v1_adop,
                            cols = contains("Opt"),
                            new_column_name = "FAnnuiAO",
                            keep_columns = c("PGID")
                          ),
                          by = "PGID"))
 #Adult super/sub
-(SA_v1_data <- left_join(SA_v1_data, 
+(TB_v1_data <- left_join(TB_v1_data, 
                          HSMfunc$row_average(
-                           data = SA_v1_adsup,
+                           data = TB_v1_adsup,
                            cols = contains("Days"),
                            new_column_name = "FAnnuiAP",
                            keep_columns = c("PGID")
                          ),
                          by = "PGID"))
-(SA_v1_data <- left_join(SA_v1_data, 
+(TB_v1_data <- left_join(TB_v1_data, 
                          HSMfunc$row_average(
-                           data = SA_v1_adsub,
+                           data = TB_v1_adsub,
                            cols = contains("Days"),
                            new_column_name = "FAnnuiAB",
                            keep_columns = c("PGID")
                          ),
                          by = "PGID"))
 # Larvae optimal
-(SA_v1_data <- left_join(SA_v1_data, 
+(TB_v1_data <- left_join(TB_v1_data, 
                          HSMfunc$row_average(
-                           data = SA_v1_laop,
+                           data = TB_v1_laop,
                            cols = contains("Opt"),
                            new_column_name = "FAnnuiLO",
                            keep_columns = c("PGID")
                          ),
                          by = "PGID"))
 # Larvae super/sub
-(SA_v1_data <- left_join(SA_v1_data, 
+(TB_v1_data <- left_join(TB_v1_data, 
                          HSMfunc$row_average(
-                           data = SA_v1_lasup,
+                           data = TB_v1_lasup,
                            cols = contains("Days"),
                            new_column_name = "FAnnuiLP",
                            keep_columns = c("PGID")
                          ),
                          by = "PGID"))
-(SA_v1_data <- left_join(SA_v1_data, 
+(TB_v1_data <- left_join(TB_v1_data, 
                          HSMfunc$row_average(
-                           data = SA_v1_lasub,
+                           data = TB_v1_lasub,
                            cols = contains("Days"),
                            new_column_name = "FAnnuiLB",
                            keep_columns = c("PGID")
                          ),
                          by = "PGID"))
 # Outlier 1
-(SA_v1_data <- left_join(SA_v1_data, 
+(TB_v1_data <- left_join(TB_v1_data, 
                          HSMfunc$row_average(
-                           data = SA_v1_outlier1,
+                           data = TB_v1_outlier1,
                            cols = contains("Out"),
                            new_column_name = "FAnnui1",
                            keep_columns = c("PGID")
                          ),
                          by = "PGID"))
 # Outlier 2
-(SA_v1_data <- left_join(SA_v1_data, 
+(TB_v1_data <- left_join(TB_v1_data, 
                          HSMfunc$row_average(
-                           data = SA_v1_outlier2,
+                           data = TB_v1_outlier2,
                            cols = contains("Out"),
                            new_column_name = "FAnnui2",
                            keep_columns = c("PGID")
                          ),
                          by = "PGID"))
 #
-Optimal_flow_t <- HSMfunc$assign_flow_scores(SA_v1_data, `Optimal flow`, col_pattern = ".*O$",type = "separate")
-Above_flow_t <- HSMfunc$assign_flow_scores(SA_v1_data, `Non-optimal flow`, col_pattern = ".*P$",type = "separate")
-Sub_flow_t <- HSMfunc$assign_flow_scores(SA_v1_data, `Non-optimal flow`, col_pattern = ".*B$",type = "separate")
-Out1_flow_t <- HSMfunc$assign_flow_scores(SA_v1_data, `Outlier1 flow`, col_pattern = ".*1$",type = "separate")#
-Out2_flow_t <- HSMfunc$assign_flow_scores(SA_v1_data, `Outlier2 flow`, col_pattern = ".*2$",type = "separate")#
+Optimal_flow_t <- HSMfunc$assign_flow_scores(TB_v1_data, `Optimal flow`, col_pattern = ".*O$",type = "separate")
+Above_flow_t <- HSMfunc$assign_flow_scores(TB_v1_data, `Non-optimal flow`, col_pattern = ".*P$",type = "separate")
+Sub_flow_t <- HSMfunc$assign_flow_scores(TB_v1_data, `Non-optimal flow`, col_pattern = ".*B$",type = "separate")
+Out1_flow_t <- HSMfunc$assign_flow_scores(TB_v1_data, `Outlier1 flow`, col_pattern = ".*1$",type = "separate")#
+Out2_flow_t <- HSMfunc$assign_flow_scores(TB_v1_data, `Outlier2 flow`, col_pattern = ".*2$",type = "separate")#
 #
 (Flow_scores <- left_join(Optimal_flow_t, st_drop_geometry(Above_flow_t)) %>% 
   left_join(st_drop_geometry(Sub_flow_t)) %>%
