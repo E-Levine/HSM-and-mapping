@@ -1006,7 +1006,7 @@ Modified_data <- function(Selection_Method, Adding = NULL, Removing = NULL, Proj
       } 
       
       print(head(WQ_stations_final))
-      return(invisible(WQ_stations_final))
+      return(invisible(WQ_stations_final <<- WQ_stations_final))
   }
 #
 #
@@ -1101,7 +1101,7 @@ finalize_data <- function(Adding, Removing, ProjectCode){
   ##Export cleaned final data
   write_xlsx(WQ_stations_final_df, paste0("Data/Compiled-data/", Site_code, "_", Data_source, "_", Project_code, "_", Begin_data, "_", End_data,".xlsx"), format_headers = TRUE)
   #
-  return(print(head(WQ_stations_final)))
+  return(print(head(WQ_stations_final <<- WQ_stations_final)))
 }
 #
 #
