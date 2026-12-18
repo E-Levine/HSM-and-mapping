@@ -51,7 +51,7 @@ Location: Water quality; Project: Water quality
 - Flow-salinity curves (uses 4_WQ_flow_salinity_curve.R)
   * Flow data should either be previously gathered by the user or the user should identify the USGS site numbers from which to pull data. If USGS data for flow and salinity/conductance are both used, they should be gathered and saved in separate files.
   * Logger station IDs and locations should be updated in the Data/Raw-data/Flow_logger_locations.xlsx file before cleaning and summarizing data.
-  * Code if provided to gathered and save USGS flow and salinity data for future use. Stations can be clustered and averaged to limit excess points or combine data if needed using cluster_points().
+  * Code is provided to gather and save USGS flow and salinity data for future use. Stations can be clustered and averaged to limit excess points or combine data if needed using cluster_points(). When clustering, distance used can be updated while using the function.
   * Once loggers have been identified and raw data downloaded, data can be cleaned and total daily flow and mean daily salinity calculated per logger or logger cluster group.
   * Mean monthly values are determined and logger locations can be mapped to determine if all relationships are needed.
   * Flow-salinity curves are identified to determine mean optimal, sub optimal, above optimal, and outlier days of flow for ideal salinity range.
